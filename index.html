@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>株式会社Active</title>
+<script>
+  // ===== 設定（変えるときはここだけ） =====
+  // 記録先（共有の送信済み台帳の Apps Script。…/exec で終わるURL）
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbwNb9j41kJMVcVUGOemYENYKghSWxBLTCrk-UKKwySe3pxLlQLKZbDjXMSGwflJIKJL/exec";
+  // 移動先（k=hp：会社案内、k=tr：日程調整）
+  var DEST = {
+    hp: "https://active-mind.jp/",
+    tr: "https://timerex.net/s/fate20240401_8731/8f3cf9d3"
+  };
+  // ======================================
+
+  var q = new URLSearchParams(location.search);
+  var id = (q.get("id") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
+  var k = q.get("k") === "tr" ? "tr" : "hp";
+  var dest = DEST[k];
+  var moved = false;
+  function go() { if (!moved) { moved = true; location.replace(dest); } }
+
+  // ページを開いたブラウザでだけ記録する（メールの自動リンク確認などは JavaScript を動かさないので記録されない）
+  if (id) {
+    try {
+      fetch(LOG_URL + "?log=1&id=" + encodeURIComponent(id) + "&k=" + k,
+            { mode: "no-cors", keepalive: true, cache: "no-store" }).then(go, go);
+    } catch (e) {
+      try { new Image().src = LOG_URL + "?log=1&id=" + encodeURIComponent(id) + "&k=" + k; } catch (e2) {}
+    }
+  }
+  // 記録の返事を待ちすぎない（記録は移動後も続く）
+  setTimeout(go, id ? 800 : 0);
+</script>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:40px 16px;color:#333">
+  <p>ページを開いています…</p>
+  <p><a id="link" href="https://active-mind.jp/" style="color:#1a73e8">自動で開かない場合はこちら</a></p>
+  <script>document.getElementById("link").href = dest;</script>
+</body>
+</html>
